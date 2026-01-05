@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brain Stroke Risk Assessment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f9}
+.hidden{display:none}
+
+/* Landing */
+#landing{
+  height:100vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:40px
+}
+#landing h1{max-width:900px;color:#1e3a8a}
+#landing p{max-width:800px;color:#374151}
+#startBtn{padding:14px 30px;font-size:18px;background:#2563eb;color:white;border:none;border-radius:8px}
+
+/* Layout */
+.sidebar,.main{display:none}
+.sidebar{
+  width:240px;height:100vh;background:#1e293b;color:white;
+  position:fixed;padding:20px
+}
+.sidebar button{
+  width:100%;padding:12px;margin:8px 0;
+  background:#334155;color:white;border:none;border-radius:6px
+}
+.main{margin-left:260px;padding:30px}
+
+/* Cards */
+.card{
+  background:white;padding:20px;border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);margin-bottom:25px
+}
+input{width:100%;padding:10px;margin:8px 0}
+button.submit{background:#2563eb;color:white;padding:12px;border:none;border-radius:6px}
+.result{margin-top:15px;padding:15px;border-radius:6px}
+.low{background:#dcfce7}
+.medium{background:#fef3c7}
+.high{background:#fee2e2}
+img.preview{max-width:300px;margin-top:15px;border-radius:8px}
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <h1>Leveraging Machine Learning and Web Technologies for Personalized Brain Stroke Risk Assessment</h1>
+  <p>
+    A web-based healthcare system that predicts stroke risk using clinical parameters
+    and detects stroke patterns from brain images, supported by dynamic analytics.
+  </p>
+  <button onclick="startApp()">Start Now</button>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <button onclick="showSection('form')">Form Based Input</button>
+  <button onclick="showSection('image')">Image Based Input</button>
+  <button onclick="showSection('analytics')">Analytics</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- FORM -->
+<div id="form" class="card">
+<h2>Form Based Stroke Risk Prediction</h2>
+
+<form action="/predict" method="POST" onsubmit="storeValues()">
+  <input id="age" name="age" placeholder="Age" required>
+  <input id="glucose" name="glucose" placeholder="Average Glucose Level" required>
+  <input id="bmi" name="bmi" placeholder="BMI" required>
+  <button class="submit">Predict Risk</button>
+</form>
+
+{% if risk_result %}
+<div class="result {% if 'High' in risk_result %}high{% elif 'Medium' in risk_result %}medium{% else %}low{% endif %}">
+<b>Risk Level:</b> {{ risk_result }}
+
+{% if 'High' in risk_result %}
+<h4>Recommended Actions</h4>
+<ul>
+  <li>Consult a neurologist or physician immediately</li>
+  <li>Strict monitoring of blood pressure and blood sugar</li>
+  <li>Follow a low-sodium, heart-healthy diet</li>
+  <li>Avoid smoking, alcohol, and high-fat foods</li>
+  <li>Adhere strictly to prescribed medications</li>
+</ul>
+<h4>Preventive Remedies</h4>
+<ul>
+  <li>Daily light walking (as advised by doctor)</li>
+  <li>Stress reduction techniques (yoga, meditation)</li>
+  <li>Regular sleep cycle (7–8 hours)</li>
+</ul>
+
+{% elif 'Medium' in risk_result %}
+<h4>Recommended Actions</h4>
+<ul>
+  <li>Regular health checkups (BP, glucose, cholesterol)</li>
+  <li>Increase physical activity (30 min/day)</li>
+  <li>Balanced diet rich in fruits and vegetables</li>
+  <li>Reduce stress and screen time</li>
+</ul>
+<h4>Preventive Remedies</h4>
+<ul>
+  <li>Limit salt and sugar intake</li>
+  <li>Maintain ideal body weight</li>
+  <li>Avoid sedentary lifestyle</li>
+</ul>
+
+{% else %}
+<h4>Recommended Actions</h4>
+<ul>
+  <li>Maintain a healthy lifestyle</li>
+  <li>Regular exercise and hydration</li>
+  <li>Annual preventive health screening</li>
+</ul>
+<h4>Preventive Remedies</h4>
+<ul>
+  <li>Balanced nutrition</li>
+  <li>Good sleep hygiene</li>
+  <li>Stress-free routine</li>
+</ul>
+{% endif %}
+</div>
+{% endif %}
+</div>
+
+<!-- IMAGE -->
+<div id="image" class="card hidden">
+<h2>Image Based Brain Scan Analysis</h2>
+
+<form action="/predict-image" method="POST" enctype="multipart/form-data">
+  <input type="file" name="brain_image" required>
+  <button class="submit">Analyze Image</button>
+</form>
+
+{% if image_result %}
+<div class="result {% if 'Stroke' in image_result %}high{% else %}low{% endif %}">
+<b>Scan Result:</b> {{ image_result }}
+
+{% if uploaded_image_url %}
+<div style="margin-top: 12px;">
+  <b>Uploaded Image:</b>
+  <div style="margin-top: 8px;">
+    <img src="{{ uploaded_image_url }}" alt="Uploaded brain scan" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e0e0e0;" />
+  </div>
+  <small style="color:#666;">Shown here is the image you uploaded for analysis.</small>
+  <hr style="margin:16px 0; border: none; border-top: 1px solid #eee;" />
+</div>
+{% endif %}
+
+{% if 'Stroke' in image_result %}
+<h4>Immediate Care Recommendations</h4>
+<ul>
+  <li>Seek emergency medical attention</li>
+  <li>Further CT/MRI diagnostic confirmation</li>
+  <li>Close neurological monitoring</li>
+</ul>
+<h4>Supportive Care</h4>
+<ul>
+  <li>Physiotherapy and rehabilitation planning</li>
+  <li>Medication compliance</li>
+  <li>Caregiver supervision</li>
+</ul>
+
+{% else %}
+<h4>Preventive Care</h4>
+<ul>
+  <li>No abnormal stroke indicators detected</li>
+  <li>Continue healthy lifestyle</li>
+  <li>Routine follow-up if symptoms appear</li>
+</ul>
+{% endif %}
+</div>
+{% endif %}
+</div>
+
+<!-- ANALYTICS -->
+<div id="analytics" class="card hidden">
+<h2>Dynamic Analytics Dashboard</h2>
+<canvas id="barChart"></canvas>
+<br><br>
+<canvas id="lineChart"></canvas>
+</div>
+
+</div>
+
+<script>
+let barChart,lineChart;
+
+function startApp(){
+  localStorage.setItem("started","true");
+  document.getElementById("landing").style.display="none";
+  document.querySelector(".sidebar").style.display="block";
+  document.querySelector(".main").style.display="block";
+  showSection("form");
+}
+
+window.onload=function(){
+  if(localStorage.getItem("started")==="true"){
+    document.getElementById("landing").style.display="none";
+    document.querySelector(".sidebar").style.display="block";
+    document.querySelector(".main").style.display="block";
+    showSection(localStorage.getItem("section")||"form");
+  }
+};
+
+function showSection(id){
+  ["form","image","analytics"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  localStorage.setItem("section",id);
+  if(id==="analytics") drawGraphs();
+}
+
+function storeValues(){
+  localStorage.setItem("age",age.value);
+  localStorage.setItem("glucose",glucose.value);
+  localStorage.setItem("bmi",bmi.value);
+}
+
+function drawGraphs(){
+  const age=Number(localStorage.getItem("age")||30);
+  const glucose=Number(localStorage.getItem("glucose")||100);
+  const bmi=Number(localStorage.getItem("bmi")||22);
+
+  if(barChart) barChart.destroy();
+  if(lineChart) lineChart.destroy();
+
+  barChart=new Chart(barChartCanvas,{
+    type:"bar",
+    data:{labels:["Age","Glucose","BMI"],
+    datasets:[{label:"Input Values",data:[age,glucose,bmi]}]}
+  });
+
+  lineChart=new Chart(lineChartCanvas,{
+    type:"line",
+    data:{labels:["Low","Medium","High"],
+    datasets:[{label:"Risk Trend",data:[30,60,Math.min(age+glucose+bmi,100)]}]}
+  });
+}
+
+const barChartCanvas=document.getElementById("barChart");
+const lineChartCanvas=document.getElementById("lineChart");
+</script>
+
+</body>
+</html>
